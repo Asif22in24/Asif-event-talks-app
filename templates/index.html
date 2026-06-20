@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <!-- Google Fonts: Inter and Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2005/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Cpath d='M12 2L2 22h20L12 2zm0 3.99L18.49 19H5.51L12 5.99z'/%3E%3C/svg%3E">
+</head>
+<body class="dark-theme">
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar / Control Panel -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-container">
+                    <!-- Custom SVG Logo representing BigQuery / Cloud -->
+                    <svg class="logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                        <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="url(#logoGrad)" />
+                        <path d="M12 6V18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M8 10H16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M9 14H15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#2563EB" />
+                                <stop offset="1" stop-color="#0891B2" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery</h1>
+                    <span class="subtitle">Release Notes Explorer</span>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="control-section">
+                <h3>Search Updates</h3>
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Type to search content...">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Filter by Category</h3>
+                <div class="category-filters">
+                    <label class="filter-chip active" data-category="all">
+                        <input type="checkbox" id="cat-all" checked hidden>
+                        <span>All Updates</span>
+                    </label>
+                    <label class="filter-chip" data-category="Feature">
+                        <input type="checkbox" id="cat-feature" hidden>
+                        <span class="badge feature-badge"></span>
+                        <span>Features</span>
+                    </label>
+                    <label class="filter-chip" data-category="Changed">
+                        <input type="checkbox" id="cat-changed" hidden>
+                        <span class="badge changed-badge"></span>
+                        <span>Changes</span>
+                    </label>
+                    <label class="filter-chip" data-category="Deprecated">
+                        <input type="checkbox" id="cat-deprecated" hidden>
+                        <span class="badge deprecated-badge"></span>
+                        <span>Deprecations</span>
+                    </label>
+                    <label class="filter-chip" data-category="Security">
+                        <input type="checkbox" id="cat-security" hidden>
+                        <span class="badge security-badge"></span>
+                        <span>Security</span>
+                    </label>
+                    <label class="filter-chip" data-category="Notice">
+                        <input type="checkbox" id="cat-notice" hidden>
+                        <span class="badge notice-badge"></span>
+                        <span>Notices</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Connection Status & Actions -->
+            <div class="sidebar-footer">
+                <div class="status-panel">
+                    <div class="status-indicator online"></div>
+                    <div class="status-text">
+                        <p class="status-label">Last Checked</p>
+                        <p id="last-fetched-time" class="status-value">Never</p>
+                    </div>
+                </div>
+                <button id="refresh-btn" class="primary-btn">
+                    <svg class="spinner-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="10" stroke-dasharray="40" stroke-dashoffset="10"></circle>
+                    </svg>
+                    <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar with dynamic info -->
+            <header class="content-header">
+                <div class="header-info">
+                    <h2>Release Feed</h2>
+                    <span id="results-count" class="results-tag">Loading notes...</span>
+                </div>
+                <div class="header-actions">
+                    <!-- Active selection banner -->
+                    <div id="selection-banner" class="selection-banner hidden">
+                        <span id="selection-count">0 items selected</span>
+                        <button id="clear-selection-btn" class="text-btn">Clear</button>
+                        <button id="tweet-selected-btn" class="action-btn tweet-btn-theme">
+                            <svg class="twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            <span>Tweet Selection</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Loading overlay or list of entries -->
+            <div class="scroll-container">
+                <div id="loading-state" class="loading-state hidden">
+                    <div class="pulse-loader"></div>
+                    <p>Fetching the latest release notes from Google Cloud...</p>
+                </div>
+                
+                <div id="error-state" class="error-state hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <h3>Failed to load release notes</h3>
+                    <p id="error-message">Unknown error occurred.</p>
+                    <button id="retry-btn" class="secondary-btn">Retry Connection</button>
+                </div>
+
+                <div id="empty-state" class="empty-state hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <h3>No matching updates found</h3>
+                    <p>Try adjusting your filters or search terms.</p>
+                </div>
+
+                <!-- Feed Container -->
+                <div id="feed-container" class="feed-container">
+                    <!-- Dynamic cards will be injected here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter Composer Modal / Drawer -->
+    <div id="composer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Compose Tweet</h3>
+                <button class="close-btn" id="close-modal-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tweet-card-preview">
+                    <div class="user-avatar-placeholder">
+                        <span class="avatar-letter">BQ</span>
+                    </div>
+                    <div class="tweet-content-wrapper">
+                        <span class="user-name">Google Cloud Fan</span>
+                        <span class="user-handle">@gcp_fan</span>
+                        <div class="composer-textarea-container">
+                            <textarea id="tweet-textarea" placeholder="What's happening in BigQuery?"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="composer-meta">
+                    <!-- Template buttons to quickly customize tweet format -->
+                    <div class="composer-templates">
+                        <button class="template-btn" data-template="bullet">📝 Summary</button>
+                        <button class="template-btn" data-template="wow">🔥 Exciting</button>
+                        <button class="template-btn" data-template="simple">🔗 Plain Link</button>
+                    </div>
+                    <!-- Character counter -->
+                    <div class="character-counter" id="char-counter">
+                        <span id="char-current">0</span>/<span id="char-max">280</span>
+                        <svg class="progress-ring" width="24" height="24">
+                            <circle class="progress-ring-bg" stroke="#334155" stroke-width="2" fill="transparent" r="9" cx="12" cy="12" />
+                            <circle class="progress-ring-circle" id="char-progress" stroke="#3b82f6" stroke-width="2.5" fill="transparent" r="9" cx="12" cy="12" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-tweet-btn">Cancel</button>
+                <button class="primary-btn tweet-btn-theme" id="publish-tweet-btn">
+                    <svg class="twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Tweet Now</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating selection tooltip for text highlight selection -->
+    <div id="highlight-tooltip" class="highlight-tooltip hidden">
+        <button id="tweet-highlight-btn" class="tooltip-btn">
+            <svg class="twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <span>Tweet Selection</span>
+        </button>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

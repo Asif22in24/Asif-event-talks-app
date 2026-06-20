@@ -1,0 +1,34 @@
+# Python compilation files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Flask instances & configurations
+instance/
+.webassets-cache
+.env
+.env.*
+!.env.example
+
+# Testing caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
